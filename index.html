@@ -117,7 +117,7 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
   </div>
   <div class="card">
     <div class="row between"><h3>体重・体脂肪率</h3><button class="btn small" onclick="openBodyModal()">＋ 記録</button></div>
-    <div class="grid2"><div><div class="muted">体重 (kg)</div><canvas id="weightChart" width="600" height="210"></canvas></div><div><div class="muted">体脂肪率 (%)</div><canvas id="fatChart" width="600" height="210"></canvas></div></div>
+    <div><div style="margin-top:12px"><div class="muted">体重 (kg)</div><canvas id="weightChart" width="600" height="210"></canvas></div><div style="margin-top:12px"><div class="muted">体脂肪率 (%)</div><canvas id="fatChart" width="600" height="210"></canvas></div></div>
     <div id="bodyList"></div>
   </div>
 </section>
@@ -131,7 +131,7 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
   <h2>設定・バックアップ ⚙️</h2>
   <div class="card"><h3>データのバックアップ</h3><p class="muted">記録やメニューをJSONファイルに保存できます。機種変更やブラウザのデータ削除に備えて、定期的に保存してね。</p><button class="btn full" onclick="exportData()">バックアップを書き出す</button><hr><div class="field"><label>バックアップファイルを読み込む</label><input type="file" id="importFile" accept=".json,application/json" onchange="importData(event)"></div><p class="muted">読み込むと現在のデータはバックアップ内容に置き換わります。</p></div>
   <div class="card"><h3>保存について</h3><p class="muted">データはこのブラウザ内に保存されます。同じ端末・同じブラウザで利用してください。ブラウザの履歴やWebサイトデータを削除すると、記録が消える場合があります。</p></div>
-  <div class="card"><h3>筋トレノートモリ印</h3><p class="muted">自分のペースで、楽しく続けよう ♡</p><span class="pill">VERSION 1.1</span></div>
+  <div class="card"><h3>筋トレノートモリ印</h3><p class="muted">自分のペースで、楽しく続けよう ♡</p><span class="pill">VERSION 1.2</span></div>
 </section>
 </main>
 <nav>
@@ -170,7 +170,14 @@ function openBodyModal(){openModal('体重・体脂肪率を記録',`<div class=
 function saveBody(){let weight=parseFloat(document.getElementById('bodyWeight').value),fat=parseFloat(document.getElementById('bodyFat').value);if(!Number.isFinite(weight)&&!Number.isFinite(fat)){toast('体重か体脂肪率を入力してね');return}data.body.push({id:uid(),date:document.getElementById('bodyDate').value||today(),weight:Number.isFinite(weight)?weight:null,fat:Number.isFinite(fat)?fat:null});persist();closeModal();toast('身体データを保存したよ')}
 function renderGrowth(){let names=[...new Set(data.workouts.flatMap(w=>w.exercises.map(e=>e.name)))];let s=document.getElementById('exerciseFilter'),old=s.value;s.innerHTML=names.length?names.map(n=>`<option>${esc(n)}</option>`).join(''):'<option value="">記録なし</option>';if(names.includes(old))s.value=old;drawExerciseChart();let bs=[...data.body].sort((a,b)=>a.date.localeCompare(b.date));drawLine('weightChart',bs.filter(x=>x.weight!=null).map(x=>({date:x.date,val:x.weight})));drawLine('fatChart',bs.filter(x=>x.fat!=null).map(x=>({date:x.date,val:x.fat})));document.getElementById('bodyList').innerHTML=bs.slice().reverse().map(b=>`<div class="listitem row between"><span>${esc(b.date)}</span><span class="muted">${b.weight??'--'}kg / ${b.fat??'--'}%</span></div>`).join('')}
 function drawExerciseChart(){let name=document.getElementById('exerciseFilter').value;let pts=[];data.workouts.forEach(w=>w.exercises.filter(e=>e.name===name).forEach(e=>pts.push({date:w.date,val:Math.max(...e.sets.map(s=>s.weight))})));pts.sort((a,b)=>a.date.localeCompare(b.date));document.getElementById('exerciseChartEmpty').style.display=pts.length?'none':'block';drawLine('exerciseChart',pts)}
-function drawLine(id,pts){let c=document.getElementById(id),ctx=c.getContext('2d'),W=c.width,H=c.height;ctx.clearRect(0,0,W,H);ctx.strokeStyle='#f1e7ec';ctx.lineWidth=1;for(let i=1;i<=3;i++){let y=20+(H-55)*i/4;ctx.beginPath();ctx.moveTo(38,y);ctx.lineTo(W-12,y);ctx.stroke()}if(!pts.length)return;let vals=pts.map(p=>p.val),min=Math.min(...vals),max=Math.max(...vals);if(min===max){min-=1;max+=1}let x=i=>38+(W-58)*(pts.length===1?.5:i/(pts.length-1)),y=v=>18+(H-55)*(1-(v-min)/(max-min));ctx.strokeStyle='#d995b1';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(x(i),y(p.val)):ctx.moveTo(x(i),y(p.val)));ctx.stroke();pts.forEach((p,i)=>{ctx.fillStyle='#bda9e8';ctx.beginPath();ctx.arc(x(i),y(p.val),6,0,Math.PI*2);ctx.fill()});ctx.fillStyle='#8d7d8b';ctx.font='18px sans-serif';ctx.fillText(String(max),4,25);ctx.fillText(String(min),4,H-20);ctx.font='13px sans-serif';ctx.fillText(pts[0].date.slice(5),38,H-3);ctx.fillText(pts[pts.length-1].date.slice(5),W-75,H-3)}
+function drawLine(id,pts){let c=document.getElementById(id),W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;let dpr=window.devicePixelRatio||1;c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);let ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+const L=38,R=18,T=24,B=30,bottom=H-B;ctx.strokeStyle='#f1e7ec';ctx.lineWidth=1;for(let i=0;i<=3;i++){let y=T+(bottom-T)*i/3;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(W-8,y);ctx.stroke()}if(!pts.length)return;
+let vals=pts.map(p=>p.val),min=Math.min(...vals),max=Math.max(...vals),lo=min,hi=max;if(lo===hi){lo=Math.max(0,lo-1);hi=hi+1}
+let x=i=>pts.length===1?(L+W-R)/2:L+8+(W-R-L-8)*i/(pts.length-1),y=v=>T+(bottom-T)*(1-(v-lo)/(hi-lo));
+ctx.strokeStyle='#d995b1';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(x(i),y(p.val)):ctx.moveTo(x(i),y(p.val)));ctx.stroke();
+pts.forEach((p,i)=>{ctx.fillStyle='#bda9e8';ctx.beginPath();ctx.arc(x(i),y(p.val),4,0,Math.PI*2);ctx.fill()});
+ctx.fillStyle='#8d7d8b';ctx.font='12px -apple-system,sans-serif';ctx.textBaseline='middle';ctx.textAlign='right';[...new Set([min,max])].forEach(v=>ctx.fillText(String(v),L-6,y(v)));
+ctx.textBaseline='alphabetic';let first=pts[0].date.slice(5),last=pts[pts.length-1].date.slice(5);if(pts.length===1){ctx.textAlign='center';ctx.fillText(first,x(0),H-8)}else{ctx.textAlign='left';ctx.fillText(first,L,H-8);ctx.textAlign='right';ctx.fillText(last,W-8,H-8)}}
 function openMenuModal(id){let m=data.menus.find(x=>x.id===id);openModal(m?'メニューを編集':'メニューを作成',`<div class="field"><label>メニュー名</label><input id="menuName" placeholder="例：胸の日" value="${esc(m?.name||'')}"></div><div class="field"><label>部位</label><select id="menuPart">${parts.map(p=>`<option ${m?.part===p?'selected':''}>${p}</option>`).join('')}</select></div><div class="field"><label>種目（1行に1種目）</label><textarea id="menuExercises" placeholder="ベンチプレス&#10;ダンベルフライ">${esc((m?.exercises||[]).join('\n'))}</textarea></div><button class="btn full" onclick="saveMenu('${m?.id||''}')">メニューを保存</button>`)}
 function saveMenu(id){let name=document.getElementById('menuName').value.trim(),exercises=document.getElementById('menuExercises').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!name){toast('メニュー名を入力してね');return}let item={id:id||uid(),name,part:document.getElementById('menuPart').value,exercises};if(id)data.menus=data.menus.map(x=>x.id===id?item:x);else data.menus.push(item);persist();closeModal();toast('メニューを保存したよ')}
 function renderMenus(){document.getElementById('menuList').innerHTML=data.menus.length?data.menus.map(m=>`<div class="card"><div class="row between"><div><b>${esc(m.name)}</b><div class="muted">${esc(m.part)} · ${m.exercises.length}種目</div></div><span>🎀</span></div><p class="muted">${m.exercises.map(esc).join(' / ')||'種目未登録'}</p><div class="row"><button class="btn secondary small" onclick="openMenuModal('${m.id}')">編集</button><button class="btn soft small" onclick="useMenu('${m.id}')">このメニューで記録</button><button class="btn danger small" onclick="deleteMenu('${m.id}')">削除</button></div></div>`).join(''):'<div class="empty">メニューはまだありません。よく行う種目を登録してみよう！</div>'}
@@ -180,8 +187,8 @@ function openModal(title,content){document.getElementById('modalTitle').textCont
 function closeModal(){document.getElementById('modalBack').classList.remove('show')}
 function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='筋トレノートモリ印_backup_'+today()+'.json';a.click();URL.revokeObjectURL(url);toast('バックアップを作成したよ')}
 function importData(e){let file=e.target.files[0];if(!file)return;let reader=new FileReader();reader.onload=()=>{try{let d=JSON.parse(reader.result);if(!d||!Array.isArray(d.workouts)||!Array.isArray(d.body)||!Array.isArray(d.menus))throw Error();if(!confirm('現在のデータを置き換えて復元する？'))return;data=d;persist();toast('データを復元したよ')}catch(err){alert('バックアップファイルを読み込めませんでした。正しいJSONファイルか確認してね。')}e.target.value=''};reader.readAsText(file)}
-function renderAll(){renderHome();renderHistory();renderMenus();fillMenuSelect()}
-document.getElementById('workDate').value=today();renderAll();
+function renderAll(){if(document.getElementById('growth').classList.contains('active'))renderGrowth();renderHome();renderHistory();renderMenus();fillMenuSelect()}
+document.getElementById('workDate').value=today();renderAll();window.addEventListener('resize',()=>{if(document.getElementById('growth').classList.contains('active'))renderGrowth()});
 </script>
 </body>
 </html>
