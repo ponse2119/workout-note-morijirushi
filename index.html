@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff5f7">
+<title>筋トレノートモリ印</title>
+<style>
+:root{
+  --bg:#fff8f8;--surface:#ffffff;--pink:#f3a9bd;--pink2:#ffe1e9;--lav:#c9b9ee;
+  --lav2:#eee8fb;--mint:#b9dfd1;--ink:#514653;--muted:#9b8d9b;--line:#f1e7ec;
+  --shadow:0 8px 24px rgba(171,125,148,.10);--danger:#d8798e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 14px;background:linear-gradient(135deg,#ffeaf0,#f3edff);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand h1{font-size:21px;margin:0;font-weight:850;letter-spacing:.02em}
+.brand small{display:block;color:#9c8295;font-size:10px;letter-spacing:.16em;margin-top:4px}
+.mascot{width:42px;height:42px;border-radius:15px;background:#fff;display:grid;place-items:center;font-size:23px;box-shadow:var(--shadow)}
+main{max-width:720px;margin:auto;padding:16px}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#fffdfd;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);box-shadow:0 -5px 20px rgba(100,70,90,.05)}
+nav button{border:0;background:transparent;color:var(--muted);font-size:10px;padding:5px 0;border-radius:12px}
+nav button span{display:block;font-size:20px;margin-bottom:3px}
+nav button.active{color:#c66f91;background:#fff0f4;font-weight:800}
+.page{display:none}.page.active{display:block}
+h2{font-size:19px;margin:6px 0 14px}
+h3{font-size:14px;margin:0 0 10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:15px;margin-bottom:13px;box-shadow:var(--shadow)}
+.hero{background:linear-gradient(135deg,#f9dce6,#e9e1fb);border:0}
+.hero p{margin:4px 0;color:#806d80;font-size:12px}
+.hero strong{font-size:24px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+.stat label{font-size:11px;color:var(--muted)}
+.stat strong{display:block;font-size:22px;margin-top:5px}
+.stat em{font-style:normal;font-size:11px;color:var(--muted);margin-left:3px}
+.row{display:flex;gap:9px;align-items:center}
+.between{justify-content:space-between}
+.muted{color:var(--muted);font-size:12px}
+.pill{display:inline-block;padding:4px 9px;border-radius:999px;background:var(--lav2);color:#8471ad;font-size:11px}
+.btn{border:0;border-radius:13px;padding:11px 14px;background:var(--pink);color:white;font-weight:750}
+.btn.secondary{background:var(--lav2);color:#79669f}
+.btn.soft{background:#fff0f4;color:#bd6e8a}
+.btn.danger{background:#fff0f1;color:var(--danger)}
+.btn.full{width:100%}
+.btn.small{padding:7px 10px;font-size:12px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--pink)}
+textarea{min-height:74px;resize:vertical}
+.field{margin:10px 0}.field label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.listitem{padding:11px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}
+.empty{text-align:center;padding:22px 10px;color:var(--muted);font-size:13px}
+.setrow{display:grid;grid-template-columns:34px 1fr 1fr 34px;gap:7px;align-items:center;margin:7px 0}
+.setrow input{padding:9px 6px;text-align:center}
+.setnum{text-align:center;color:var(--muted);font-size:12px}
+.iconbtn{border:0;background:#fff0f4;color:#bd6e8a;border-radius:10px;padding:8px}
+.exercise-box{border:1px solid var(--line);border-radius:15px;padding:12px;margin:10px 0;background:#fffdfd}
+canvas{width:100%;height:190px;display:block}
+.chartlegend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+hr{border:0;border-top:1px solid var(--line);margin:13px 0}
+.toast{position:fixed;left:50%;bottom:95px;transform:translateX(-50%);background:#514653;color:white;padding:10px 16px;border-radius:999px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:20;white-space:nowrap}
+.toast.show{opacity:1}
+.modalback{position:fixed;inset:0;background:#493d4b66;z-index:10;display:none;align-items:flex-end;justify-content:center}
+.modalback.show{display:flex}
+.modal{background:var(--bg);width:100%;max-width:720px;max-height:90vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+@media(min-width:650px){main{padding:22px}.modalback{align-items:center}.modal{border-radius:24px;max-width:560px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div><h1>筋トレノートモリ印</h1><small>MY LITTLE WORKOUT JOURNAL</small></div><div class="mascot" aria-hidden="true">🏋️‍♀️</div></div></header>
+<main>
+<section id="home" class="page active">
+  <div class="card hero"><div class="row between"><div><span class="pill">TODAY'S MOTIVATION</span><p>今日も自分のペースでいこう ♡</p><strong id="todayText">トレーニングを楽しもう！</strong></div><div style="font-size:42px">🌷</div></div><button class="btn" style="margin-top:12px" onclick="openWorkout()">＋ 今日の記録をつける</button></div>
+  <div class="stats">
+    <div class="stat"><label>今月のトレーニング</label><strong id="monthCount">0<em>回</em></strong></div>
+    <div class="stat"><label>累計トレーニング</label><strong id="totalCount">0<em>回</em></strong></div>
+    <div class="stat"><label>最新の体重</label><strong id="homeWeight">--<em>kg</em></strong></div>
+    <div class="stat"><label>最新の体脂肪率</label><strong id="homeFat">--<em>%</em></strong></div>
+  </div>
+  <div class="card" style="margin-top:13px"><div class="row between"><h3>最近のトレーニング</h3><button class="btn soft small" onclick="showPage('history')">すべて見る</button></div><div id="recentList" class="empty">まだ記録がありません。最初の記録をつけてみよう！</div></div>
+  <div class="card"><div class="row between"><h3>ひとことメモ</h3><span>📝</span></div><p class="muted">小さな積み重ねが、未来の自分をつくるよ。</p></div>
+</section>
+
+<section id="record" class="page">
+  <h2>トレーニングを記録 ✨</h2>
+  <div class="card">
+    <div class="field"><label>日付</label><input type="date" id="workDate"></div>
+    <div class="field"><label>メニューから選ぶ（任意）</label><select id="menuSelect" onchange="applyMenu()"><option value="">メニューを選択しない</option></select></div>
+    <div class="field"><label>トレーニング部位</label><select id="workPart"><option>胸</option><option>背中</option><option>肩</option><option>腕</option><option>脚</option><option>腹筋</option><option>全身</option><option>その他</option></select></div>
+    <div class="row between"><h3>種目・セット</h3><button class="btn secondary small" onclick="addExercise()">＋ 種目を追加</button></div>
+    <div id="exerciseList"></div>
+    <div class="field"><label>トレーニングメモ</label><textarea id="workMemo" placeholder="体調や気づいたことなど"></textarea></div>
+    <button class="btn full" onclick="saveWorkout()">記録を保存する ♡</button>
+  </div>
+</section>
+
+<section id="history" class="page">
+  <h2>トレーニング履歴 📖</h2>
+  <div class="card"><div class="field"><label>部位で絞り込み</label><select id="historyFilter" onchange="renderHistory()"><option value="">すべて</option><option>胸</option><option>背中</option><option>肩</option><option>腕</option><option>脚</option><option>腹筋</option><option>全身</option><option>その他</option></select></div><div id="historyList" class="empty">記録はまだありません。</div></div>
+</section>
+
+<section id="growth" class="page">
+  <h2>成長記録 🌱</h2>
+  <div class="card">
+    <h3>種目別の重量推移</h3>
+    <div class="field"><label>種目</label><select id="exerciseFilter" onchange="drawExerciseChart()"></select></div>
+    <canvas id="exerciseChart" width="600" height="260"></canvas><div id="exerciseChartEmpty" class="muted">トレーニング記録を追加するとグラフが表示されます。</div>
+  </div>
+  <div class="card">
+    <div class="row between"><h3>体重・体脂肪率</h3><button class="btn small" onclick="openBodyModal()">＋ 記録</button></div>
+    <div class="grid2"><div><div class="muted">体重 (kg)</div><canvas id="weightChart" width="600" height="210"></canvas></div><div><div class="muted">体脂肪率 (%)</div><canvas id="fatChart" width="600" height="210"></canvas></div></div>
+    <div id="bodyList"></div>
+  </div>
+</section>
+
+<section id="menus" class="page">
+  <div class="row between"><h2>マイメニュー 🎀</h2><button class="btn small" onclick="openMenuModal()">＋ 作成</button></div>
+  <div id="menuList" class="empty">メニューはまだありません。よく行う種目を登録してみよう！</div>
+</section>
+
+<section id="settings" class="page">
+  <h2>設定・バックアップ ⚙️</h2>
+  <div class="card"><h3>データのバックアップ</h3><p class="muted">記録やメニューをJSONファイルに保存できます。機種変更やブラウザのデータ削除に備えて、定期的に保存してね。</p><button class="btn full" onclick="exportData()">バックアップを書き出す</button><hr><div class="field"><label>バックアップファイルを読み込む</label><input type="file" id="importFile" accept=".json,application/json" onchange="importData(event)"></div><p class="muted">読み込むと現在のデータはバックアップ内容に置き換わります。</p></div>
+  <div class="card"><h3>保存について</h3><p class="muted">データはこのブラウザ内に保存されます。同じ端末・同じブラウザで利用してください。ブラウザの履歴やWebサイトデータを削除すると、記録が消える場合があります。</p></div>
+  <div class="card"><h3>筋トレノートモリ印</h3><p class="muted">自分のペースで、楽しく続けよう ♡</p><span class="pill">VERSION 1.0</span></div>
+</section>
+</main>
+<nav>
+<button class="active" data-page="home" onclick="showPage('home')"><span>🏠</span>ホーム</button>
+<button data-page="record" onclick="openWorkout()"><span>✍️</span>記録</button>
+<button data-page="history" onclick="showPage('history')"><span>📚</span>履歴</button>
+<button data-page="growth" onclick="showPage('growth')"><span>🌱</span>成長</button>
+<button data-page="menus" onclick="showPage('menus')"><span>🎀</span>メニュー</button>
+</nav>
+<div id="modalBack" class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modalhead"><h2 id="modalTitle">記録</h2><button class="iconbtn" onclick="closeModal()">✕</button></div><div id="modalContent"></div></div></div>
+<div id="toast" class="toast"></div>
+<script>
+const KEY='morijirushiWorkoutDataV1';
+const parts=['胸','背中','肩','腕','脚','腹筋','全身','その他'];
+let data=loadData(), editingId=null, currentExercises=[];
+function loadData(){try{return JSON.parse(localStorage.getItem(KEY))||{workouts:[],body:[],menus:[]}}catch(e){return {workouts:[],body:[],menus:[]}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function today(){return new Date().toLocaleDateString('sv-SE')}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1900)}
+function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(id==='growth')renderGrowth();if(id==='history')renderHistory();if(id==='menus')renderMenus();window.scrollTo(0,0)}
+function openWorkout(){editingId=null;currentExercises=[];document.getElementById('workDate').value=today();document.getElementById('workPart').value='胸';document.getElementById('workMemo').value='';document.getElementById('menuSelect').value='';document.getElementById('exerciseList').innerHTML='';addExercise();fillMenuSelect();showPage('record')}
+function addExercise(name='',sets=[{weight:'',reps:''}]){let wrap=document.createElement('div');wrap.className='exercise-box';wrap.innerHTML=`<div class="row"><div style="flex:1"><label class="muted">種目名</label><input class="exname" placeholder="例：ベンチプレス" value="${esc(name)}"></div><button class="iconbtn" onclick="this.closest('.exercise-box').remove()">✕</button></div><div class="sets"></div><button class="btn soft small" onclick="addSet(this)">＋ セット追加</button>`;document.getElementById('exerciseList').appendChild(wrap);sets.forEach(s=>addSet(wrap.querySelector('button'),s.weight,s.reps))}
+function addSet(btn,w='',r=''){let container=btn.parentElement.querySelector('.sets');let n=container.children.length+1;let row=document.createElement('div');row.className='setrow';row.innerHTML=`<div class="setnum">${n}</div><input type="number" min="0" step="0.5" placeholder="kg" value="${esc(w)}" aria-label="重量 kg"><input type="number" min="0" step="1" placeholder="回数" value="${esc(r)}" aria-label="回数"><button class="iconbtn" onclick="this.parentElement.remove();renumber(this.closest('.sets'))">−</button>`;container.appendChild(row)}
+function renumber(c){[...c.children].forEach((r,i)=>r.querySelector('.setnum').textContent=i+1)}
+function applyMenu(){let id=document.getElementById('menuSelect').value;if(!id)return;let m=data.menus.find(x=>x.id===id);if(!m)return;document.getElementById('workPart').value=m.part||'全身';document.getElementById('exerciseList').innerHTML='';m.exercises.forEach(n=>addExercise(n));if(!m.exercises.length)addExercise()}
+function fillMenuSelect(){let s=document.getElementById('menuSelect');s.innerHTML='<option value="">メニューを選択しない</option>'+data.menus.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}
+function saveWorkout(){let exercises=[...document.querySelectorAll('.exercise-box')].map(b=>({name:b.querySelector('.exname').value.trim(),sets:[...b.querySelectorAll('.setrow')].map(r=>({weight:Number(r.children[1].value),reps:Number(r.children[2].value)})).filter(s=>s.weight>0&&s.reps>0)})).filter(e=>e.name&&e.sets.length);if(!exercises.length){toast('種目名・重量・回数を入力してね');return}let item={id:uid(),date:document.getElementById('workDate').value||today(),part:document.getElementById('workPart').value,exercises,memo:document.getElementById('workMemo').value.trim()};data.workouts.push(item);persist();toast('トレーニングを保存したよ ♡');showPage('home')}
+function renderHome(){let now=new Date(),ym=now.toLocaleDateString('sv-SE').slice(0,7);document.getElementById('monthCount').innerHTML=data.workouts.filter(w=>w.date.startsWith(ym)).length+'<em>回</em>';document.getElementById('totalCount').innerHTML=data.workouts.length+'<em>回</em>';let b=[...data.body].sort((a,b)=>b.date.localeCompare(a.date))[0];document.getElementById('homeWeight').innerHTML=(b?.weight??'--')+'<em>kg</em>';document.getElementById('homeFat').innerHTML=(b?.fat??'--')+'<em>%</em>';let list=[...data.workouts].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);document.getElementById('recentList').innerHTML=list.length?list.map(w=>`<div class="listitem"><div class="row between"><b>${esc(w.date)} · ${esc(w.part)}</b><span class="pill">${w.exercises.length}種目</span></div><div class="muted">${w.exercises.map(e=>esc(e.name)).join(' / ')}</div></div>`).join(''):'<div class="empty">まだ記録がありません。最初の記録をつけてみよう！</div>'}
+function renderHistory(){let f=document.getElementById('historyFilter').value;let list=[...data.workouts].filter(w=>!f||w.part===f).sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('historyList').innerHTML=list.length?list.map(w=>`<div class="listitem"><div class="row between"><b>${esc(w.date)} · ${esc(w.part)}</b><button class="btn danger small" onclick="deleteWorkout('${w.id}')">削除</button></div>${w.exercises.map(e=>`<div style="margin:7px 0"><b>${esc(e.name)}</b><div class="muted">${e.sets.map((s,i)=>`${i+1}セット ${s.weight}kg × ${s.reps}回`).join('　')}</div></div>`).join('')}${w.memo?`<div class="muted">📝 ${esc(w.memo)}</div>`:''}</div>`).join(''):'<div class="empty">該当する記録はありません。</div>'}
+function deleteWorkout(id){if(confirm('この記録を削除する？')){data.workouts=data.workouts.filter(w=>w.id!==id);persist();toast('削除しました')}}
+function openBodyModal(){openModal('体重・体脂肪率を記録',`<div class="field"><label>日付</label><input id="bodyDate" type="date" value="${today()}"></div><div class="grid2"><div class="field"><label>体重 (kg)</label><input id="bodyWeight" type="number" step="0.1" placeholder="例：65.5"></div><div class="field"><label>体脂肪率 (%)</label><input id="bodyFat" type="number" step="0.1" placeholder="例：20.0"></div></div><button class="btn full" onclick="saveBody()">保存する ♡</button>`)}
+function saveBody(){let weight=parseFloat(document.getElementById('bodyWeight').value),fat=parseFloat(document.getElementById('bodyFat').value);if(!Number.isFinite(weight)&&!Number.isFinite(fat)){toast('体重か体脂肪率を入力してね');return}data.body.push({id:uid(),date:document.getElementById('bodyDate').value||today(),weight:Number.isFinite(weight)?weight:null,fat:Number.isFinite(fat)?fat:null});persist();closeModal();toast('身体データを保存したよ')}
+function renderGrowth(){let names=[...new Set(data.workouts.flatMap(w=>w.exercises.map(e=>e.name)))];let s=document.getElementById('exerciseFilter'),old=s.value;s.innerHTML=names.length?names.map(n=>`<option>${esc(n)}</option>`).join(''):'<option value="">記録なし</option>';if(names.includes(old))s.value=old;drawExerciseChart();let bs=[...data.body].sort((a,b)=>a.date.localeCompare(b.date));drawLine('weightChart',bs.filter(x=>x.weight!=null).map(x=>({date:x.date,val:x.weight})));drawLine('fatChart',bs.filter(x=>x.fat!=null).map(x=>({date:x.date,val:x.fat})));document.getElementById('bodyList').innerHTML=bs.slice().reverse().map(b=>`<div class="listitem row between"><span>${esc(b.date)}</span><span class="muted">${b.weight??'--'}kg / ${b.fat??'--'}%</span></div>`).join('')}
+function drawExerciseChart(){let name=document.getElementById('exerciseFilter').value;let pts=[];data.workouts.forEach(w=>w.exercises.filter(e=>e.name===name).forEach(e=>pts.push({date:w.date,val:Math.max(...e.sets.map(s=>s.weight))})));pts.sort((a,b)=>a.date.localeCompare(b.date));document.getElementById('exerciseChartEmpty').style.display=pts.length?'none':'block';drawLine('exerciseChart',pts)}
+function drawLine(id,pts){let c=document.getElementById(id),ctx=c.getContext('2d'),W=c.width,H=c.height;ctx.clearRect(0,0,W,H);ctx.strokeStyle='#f1e7ec';ctx.lineWidth=1;for(let i=1;i<=3;i++){let y=20+(H-55)*i/4;ctx.beginPath();ctx.moveTo(38,y);ctx.lineTo(W-12,y);ctx.stroke()}if(!pts.length)return;let vals=pts.map(p=>p.val),min=Math.min(...vals),max=Math.max(...vals);if(min===max){min-=1;max+=1}let x=i=>38+(W-58)*(pts.length===1?.5:i/(pts.length-1)),y=v=>18+(H-55)*(1-(v-min)/(max-min));ctx.strokeStyle='#d995b1';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(x(i),y(p.val)):ctx.moveTo(x(i),y(p.val)));ctx.stroke();pts.forEach((p,i)=>{ctx.fillStyle='#bda9e8';ctx.beginPath();ctx.arc(x(i),y(p.val),6,0,Math.PI*2);ctx.fill()});ctx.fillStyle='#8d7d8b';ctx.font='18px sans-serif';ctx.fillText(String(max),4,25);ctx.fillText(String(min),4,H-20);ctx.font='13px sans-serif';ctx.fillText(pts[0].date.slice(5),38,H-3);ctx.fillText(pts[pts.length-1].date.slice(5),W-75,H-3)}
+function openMenuModal(id){let m=data.menus.find(x=>x.id===id);openModal(m?'メニューを編集':'メニューを作成',`<div class="field"><label>メニュー名</label><input id="menuName" placeholder="例：胸の日" value="${esc(m?.name||'')}"></div><div class="field"><label>部位</label><select id="menuPart">${parts.map(p=>`<option ${m?.part===p?'selected':''}>${p}</option>`).join('')}</select></div><div class="field"><label>種目（1行に1種目）</label><textarea id="menuExercises" placeholder="ベンチプレス&#10;ダンベルフライ">${esc((m?.exercises||[]).join('\n'))}</textarea></div><button class="btn full" onclick="saveMenu('${m?.id||''}')">メニューを保存</button>`)}
+function saveMenu(id){let name=document.getElementById('menuName').value.trim(),exercises=document.getElementById('menuExercises').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!name){toast('メニュー名を入力してね');return}let item={id:id||uid(),name,part:document.getElementById('menuPart').value,exercises};if(id)data.menus=data.menus.map(x=>x.id===id?item:x);else data.menus.push(item);persist();closeModal();toast('メニューを保存したよ')}
+function renderMenus(){document.getElementById('menuList').innerHTML=data.menus.length?data.menus.map(m=>`<div class="card"><div class="row between"><div><b>${esc(m.name)}</b><div class="muted">${esc(m.part)} · ${m.exercises.length}種目</div></div><span>🎀</span></div><p class="muted">${m.exercises.map(esc).join(' / ')||'種目未登録'}</p><div class="row"><button class="btn secondary small" onclick="openMenuModal('${m.id}')">編集</button><button class="btn soft small" onclick="useMenu('${m.id}')">このメニューで記録</button><button class="btn danger small" onclick="deleteMenu('${m.id}')">削除</button></div></div>`).join(''):'<div class="empty">メニューはまだありません。よく行う種目を登録してみよう！</div>'}
+function useMenu(id){showPage('record');openWorkout();document.getElementById('menuSelect').value=id;applyMenu()}
+function deleteMenu(id){if(confirm('このメニューを削除する？')){data.menus=data.menus.filter(m=>m.id!==id);persist()}}
+function openModal(title,content){document.getElementById('modalTitle').textContent=title;document.getElementById('modalContent').innerHTML=content;document.getElementById('modalBack').classList.add('show')}
+function closeModal(){document.getElementById('modalBack').classList.remove('show')}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='筋トレノートモリ印_backup_'+today()+'.json';a.click();URL.revokeObjectURL(url);toast('バックアップを作成したよ')}
+function importData(e){let file=e.target.files[0];if(!file)return;let reader=new FileReader();reader.onload=()=>{try{let d=JSON.parse(reader.result);if(!d||!Array.isArray(d.workouts)||!Array.isArray(d.body)||!Array.isArray(d.menus))throw Error();if(!confirm('現在のデータを置き換えて復元する？'))return;data=d;persist();toast('データを復元したよ')}catch(err){alert('バックアップファイルを読み込めませんでした。正しいJSONファイルか確認してね。')}e.target.value=''};reader.readAsText(file)}
+function renderAll(){renderHome();renderHistory();renderMenus();fillMenuSelect()}
+document.getElementById('workDate').value=today();renderAll();
+</script>
+</body>
+</html>
